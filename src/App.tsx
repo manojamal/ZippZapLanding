@@ -25,13 +25,13 @@ import {
   Instagram,
   Linkedin,
   Twitter,
-  Upload,
   Zap,
   ShieldCheck
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 // Image Imports for reliable relative bundling in Vite and Netlify
+import zippZapLogoImg from "./assets/images/zippzap_logo.jpg";
 import classicGatheringImg from "./assets/images/classic_gathering_1781200667417.jpg";
 import northernShagaliImg from "./assets/images/northern_shagali_1781200680326.jpg";
 import southernWeddingImg from "./assets/images/southern_wedding_1781200698171.jpg";
@@ -63,56 +63,23 @@ interface LeadData {
   interestType: string;
 }
 
-// Custom Fallback logo
-const ZippZapLogo = ({ isDarkBg = false, customLogoUrl = null }: { isDarkBg?: boolean; customLogoUrl?: string | null }) => {
-  if (customLogoUrl) {
-    return (
-      <div className="flex items-center group cursor-pointer select-none py-1 transition-all duration-300">
-        <div className="relative flex items-center justify-center bg-stone-50 border border-stone-200/80 shadow-inner rounded-2xl p-2 md:p-2.5 transition-all duration-300 group-hover:border-indigo-400 group-hover:bg-white min-w-[56px] min-h-[56px]">
-          <img
-            src={customLogoUrl}
-            alt="Custom Brand Logo"
-            className="h-11 sm:h-14 max-w-[210px] object-contain rounded-xl transition-all duration-500 group-hover:scale-105"
-          />
-        </div>
-      </div>
-    );
-  }
-
+// Official ZippZap brand logo (fixed — no user upload/override)
+const ZippZapLogo = ({ isDarkBg = false }: { isDarkBg?: boolean }) => {
   return (
-    <div className="flex items-center gap-2.5 group cursor-pointer select-none py-1">
-      <svg
-        viewBox="0 0 100 92"
-        className="w-10 h-10 transition-transform duration-500 group-hover:scale-105"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+    <div className="flex items-center group cursor-pointer select-none py-1 transition-all duration-300">
+      <div
+        className={`relative flex items-center justify-center rounded-xl md:rounded-2xl p-1.5 sm:p-2 transition-all duration-300 ${
+          isDarkBg
+            ? "bg-white shadow-md group-hover:shadow-lg"
+            : "bg-transparent"
+        }`}
       >
-        <defs>
-          <linearGradient id="bolt1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1E23F5" />
-            <stop offset="100%" stopColor="#2D5AFE" />
-          </linearGradient>
-          <linearGradient id="bolt2" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2D5AFE" />
-            <stop offset="100%" stopColor="#1C1CD0" />
-          </linearGradient>
-        </defs>
-        {/* Bolt 1 */}
-        <path
-          d="M32 6 L9 50 H24 L10 88 L41 44 H26 Z"
-          fill="url(#bolt1)"
-          className="transition-all duration-300 group-hover:brightness-110"
+        <img
+          src={zippZapLogoImg}
+          alt="ZippZap"
+          className="h-7 sm:h-8 md:h-9 w-auto object-contain transition-all duration-500 group-hover:scale-105"
         />
-        {/* Bolt 2 (shifted right, matching ZippZap symbol) */}
-        <path
-          d="M58 6 L35 50 H50 L36 88 L67 44 H52 Z"
-          fill="url(#bolt2)"
-          className="transition-all duration-300 group-hover:brightness-110 animate-pulse"
-        />
-      </svg>
-      <span className={`font-sans font-[900] text-2xl md:text-3xl tracking-tight leading-none ${isDarkBg ? 'text-white' : 'text-[#0C0E1E]'}`}>
-        ZippZap
-      </span>
+      </div>
     </div>
   );
 };
@@ -397,7 +364,7 @@ const BRAND_DETAILS = {
 
 
 // Fully interactive smartphone simulator showcasing live custom greeting ledger and joint gift pooling
-const PhoneSimulator = ({ parentTheme, customLogoUrl }: { parentTheme: string; customLogoUrl: string | null }) => {
+const PhoneSimulator = ({ parentTheme }: { parentTheme: string }) => {
   const [activeTab, setActiveTab] = React.useState<"card" | "pool">("card");
   const [eventPreset, setEventPreset] = React.useState<"birthday" | "wedding" | "anniversary" | "babyshower">("birthday");
   const [simName, setSimName] = React.useState("");
@@ -507,16 +474,12 @@ const PhoneSimulator = ({ parentTheme, customLogoUrl }: { parentTheme: string; c
         </div>
       </div>
 
-      {/* Simulated App Header with support for uploaded Brand Logo */}
+      {/* Simulated App Header with ZippZap Brand Logo */}
       <div className={`${style.headerBg} text-white px-4 py-2.5 shadow-md relative`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-white/20 p-1 flex items-center justify-center text-xs overflow-hidden">
-              {customLogoUrl ? (
-                <img src={customLogoUrl} alt="Logo" className="w-full h-full object-contain rounded-md" />
-              ) : (
-                <span className="text-sm">⚡</span>
-              )}
+            <div className="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center text-xs overflow-hidden">
+              <img src={zippZapLogoImg} alt="ZippZap" className="w-full h-full object-contain" />
             </div>
             <div>
               <h5 className="text-[10px] uppercase font-black tracking-widest text-[#FBBF24]">ZippZap Board</h5>
@@ -962,15 +925,6 @@ const CELEBRATION_PRESETS: Record<string, {
 };
 
 export default function App() {
-  // Custom uploaded logo state (persists in localStorage)
-  const [customLogoUrl, setCustomLogoUrl] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem("zippzap_custom_logo");
-    } catch {
-      return null;
-    }
-  });
-
   // Selected celebration details state
   const [selectedCelebration, setSelectedCelebration] = useState<{
     emoji: string;
@@ -1272,6 +1226,13 @@ export default function App() {
         .confetti-element {
           animation: confettiFall 3.2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
         }
+        .no-scrollbar {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
         /* Custom Vibrant Palette design features */
         .card-custom-pattern {
           position: relative;
@@ -1366,7 +1327,7 @@ export default function App() {
       {/* ── STICKY NAVIGATION BAR ─────────────────────────────────────── */}
       <nav className="sticky top-0 z-40 bg-[var(--bg)]/90 backdrop-blur-md border-b border-[var(--border)] py-2.5 px-6 md:px-16 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-0 transition-all duration-500">
         <div onClick={() => scrollTo("individuals")} className="hover:opacity-90 active:scale-95 transition-all">
-          <ZippZapLogo customLogoUrl={customLogoUrl} />
+          <ZippZapLogo />
         </div>
 
         {/* Center menu links */}
@@ -1403,55 +1364,42 @@ export default function App() {
           </button>
         </div>
 
-        {/* Right pill & logo uploader */}
+        {/* Mobile-only nav links row (center menu above is desktop-only) */}
+        <div className="flex md:hidden items-center gap-2 w-full overflow-x-auto no-scrollbar bg-[var(--bg-soft)] p-[6px] rounded-2xl border border-[var(--border)]">
+          <button
+            onClick={() => scrollTo("individuals")}
+            className={`flex-1 whitespace-nowrap px-4 py-2 rounded-xl text-[11px] font-semibold tracking-wide transition-all ${
+              activeSection === "individuals"
+                ? "bg-white text-[var(--blue)] shadow-sm font-bold"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            Individuals
+          </button>
+          <button
+            onClick={() => scrollTo("teams")}
+            className={`flex-1 whitespace-nowrap px-4 py-2 rounded-xl text-[11px] font-semibold tracking-wide transition-all ${
+              activeSection === "teams"
+                ? "bg-white text-[var(--blue)] shadow-sm font-bold"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            Teams
+          </button>
+          <button
+            onClick={() => scrollTo("universe")}
+            className={`flex-1 whitespace-nowrap px-4 py-2 rounded-xl text-[11px] font-semibold tracking-wide transition-all ${
+              activeSection === "universe"
+                ? "bg-white text-[var(--blue)] shadow-sm font-bold"
+                : "text-[var(--text-muted)]"
+            }`}
+          >
+            Products
+          </button>
+        </div>
+
+        {/* Right pill */}
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 bg-[var(--bg-soft)] hover:bg-[var(--border)] border border-[var(--border)] text-[var(--text)] px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all active:scale-95 group">
-            <Upload className="w-3.5 h-3.5 text-[var(--blue)] transition-transform group-hover:scale-110" />
-            <span className="text-[10px] uppercase tracking-wider">Upload Logo</span>
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  // Alert if too large (over 1.5MB)
-                  if (file.size > 1500000) {
-                    dispatchToast("⚠️ File is too large! Please choose a smaller logo under 1.5MB.");
-                    return;
-                  }
-                  const reader = new FileReader();
-                  reader.onloadend = () => {
-                    const result = reader.result as string;
-                    try {
-                      localStorage.setItem("zippzap_custom_logo", result);
-                      setCustomLogoUrl(result);
-                      dispatchToast("🎉 ZippZap Brand Logo uploaded and applied beautifully!");
-                      triggerConfetti(50, 20);
-                    } catch {
-                      dispatchToast("⚠️ Local storage quota exceeded! Please choose a smaller file.");
-                    }
-                  };
-                  reader.readAsDataURL(file);
-                }
-              }}
-            />
-          </label>
-
-          {customLogoUrl && (
-            <button
-              onClick={() => {
-                localStorage.removeItem("zippzap_custom_logo");
-                setCustomLogoUrl(null);
-                dispatchToast("🔄 Brand logo reset to default system ZippZap bolts.");
-              }}
-              className="bg-red-50 hover:bg-red-100 border border-red-200 text-red-500 rounded-xl px-2.5 py-2 text-[10px] font-bold uppercase tracking-wider transition-all"
-              title="Reset to default logo"
-            >
-              Reset
-            </button>
-          )}
-
           <div className="hidden sm:flex items-center gap-2 bg-[var(--blue-bg)] border border-[var(--blue-bdr)] text-[var(--blue)] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm transition-all duration-500">
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--blue)] cs-dot-animated shadow-md" />
             <span className="text-[10px]">
@@ -2441,7 +2389,7 @@ export default function App() {
                     </p>
 
                     <form onSubmit={handleSubmitLead} className="space-y-4">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="flex flex-col gap-1.5">
                           <label className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--text-muted)]">
                             First Name *
@@ -2820,7 +2768,7 @@ export default function App() {
 
                 {/* Phone screen inner view */}
                 <div className="bg-stone-50 rounded-[2.6rem] overflow-hidden aspect-[9/19.2] h-[550px] relative flex flex-col justify-between border border-stone-200 shadow-inner">
-                  <PhoneSimulator parentTheme={theme} customLogoUrl={customLogoUrl} />
+                  <PhoneSimulator parentTheme={theme} />
                 </div>
               </div>
 
@@ -3559,7 +3507,7 @@ export default function App() {
             
             {/* Branding Column */}
             <div className="lg:col-span-5 flex flex-col items-center lg:items-start gap-4">
-              <ZippZapLogo isDarkBg={true} customLogoUrl={customLogoUrl} />
+              <ZippZapLogo isDarkBg={true} />
               <p className="text-xs text-indigo-200/70 leading-relaxed text-center lg:text-left max-w-sm font-medium mt-1 animate-fade-in">
                 Making great experiences and community milestone celebrations dynamic. Bridging mainland connections seamlessly with the global diaspora community.
               </p>
@@ -3711,10 +3659,10 @@ export default function App() {
           />
           
           {/* Modal dialogue card */}
-          <div className="bg-white border-2 border-[var(--border)] rounded-3xl w-full max-w-lg p-6 md:p-8 shadow-2xl relative z-10 overflow-hidden transform transition-all animate-scale-up-mod">
+          <div className="bg-white border-2 border-[var(--border)] rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl relative z-10 transform transition-all animate-scale-up-mod">
             {/* Top decorative gradient band */}
             <div 
-              className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r"
+              className="absolute top-0 left-0 right-0 h-1.5 rounded-t-3xl bg-gradient-to-r"
               style={{
                 backgroundImage: `linear-gradient(to right, var(--blue), ${
                   selectedPopBrand.title === "ZippZap Teams" 
@@ -3812,11 +3760,11 @@ export default function App() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               transition={{ type: "spring", damping: 25, stiffness: 350 }}
-              className={`bg-white border-2 border-[var(--border)] rounded-3xl w-full max-w-lg p-6 md:p-8 ${selectedCelebration.glowColor} relative z-10 overflow-hidden shadow-2xl`}
+              className={`bg-white border-2 border-[var(--border)] rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 md:p-8 ${selectedCelebration.glowColor} relative z-10 shadow-2xl`}
             >
               {/* Top decorative gradient band */}
               <div 
-                className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${selectedCelebration.themeColor}`}
+                className={`absolute top-0 left-0 right-0 h-1.5 rounded-t-3xl bg-gradient-to-r ${selectedCelebration.themeColor}`}
               />
               
               <button
